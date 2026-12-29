@@ -190,7 +190,7 @@ nav button{border-radius:20px;padding:12px 2px}
 .proj-scene{width:100%;height:150px;display:block}
 #projList .num{height:118px;padding:0;overflow:hidden;background:#eaf4ec}
 #projList .num svg{width:100%;height:100%}
-</style>
+.arm-grid{grid-template-columns:minmax(0,1fr) 230px}.arm-side{overflow:hidden}.proj-hero .proj-scene{height:280px;border-radius:18px;margin-bottom:16px}</style>
 </head>
 <body>
 <main class="wrap">
@@ -658,7 +658,7 @@ function openProject(id){
  if(!unlocked&&id>=12){document.querySelector('[data-tab="hoje"]').click();setTimeout(()=>$('#paywall').scrollIntoView({behavior:'smooth'}),80);toast('Projeto do plano completo. Dia 1 e os 12 primeiros são grátis.');return}
  const p=PROJECTS[id],d=$('#projDetail');d.style.display='block';
  d.innerHTML=`<div class="proj-hero">${projScene(p)}<h2>${p.id+1}. ${p.title}</h2><div>${p.cat} · ${p.age} anos · ${p.time} minutos · nível ${p.level}</div></div>
- <p class="muted">${p.age} anos · ${p.time} minutos · nível ${p.level}</p>
+ 
  <h3>Materiais</h3><p class="muted">${p.mats.join(' · ')}</p>
  <h3>Passo a passo</h3><div class="steps-grid">${projSteps(p).map((s,i)=>`<div class="check"><span><b>Passo ${i+1}</b><span>${s}</span></span></div>`).join('')}</div>
  <h3>O que ele aprende</h3><p class="muted">Construir seguindo etapas, testar, achar onde travou e ajustar — a base de robótica e engenharia, sem tela.</p><h3>Ajuda do adulto</h3><p class="muted">${p.age==='4–6'?'Adulto junto o tempo todo; adulto corta e cola o quente.':p.age==='7–9'?'Adulto por perto; criança monta, adulto corta o duro.':'Criança lidera; adulto só no corte e no teste final.'}</p><h3>Desafio Invente</h3><p class="muted">Depois de funcionar, muda uma coisa: maior, mais rápido, outra cor, outra função. A versão dele vale mais que a cópia.</p><h3>Se não funcionar</h3><p class="muted">Não desmonta tudo: testa uma parte por vez. Caiu? Reforça a base. Não gira/não anda? Procura onde tá travando. Quebrou? Conserto faz parte do projeto — engenheiro de verdade ajusta.</p>
