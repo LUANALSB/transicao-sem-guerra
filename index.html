@@ -91,6 +91,28 @@ nav button.active{background:#0b5e63;color:#fff}
 #projList .day{position:relative}
 #projList .day button[data-fav]{top:8px;right:8px;width:38px;height:38px;margin:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:18px;padding:0}
 @media(max-width:380px){#projList{grid-template-columns:1fr}.hero h1{font-size:32px}}
+
+/* projeto interativo */
+.arm-wrap{background:#f7fbf3;border:1px solid #dcead8;border-radius:24px;overflow:hidden}
+.arm-head{padding:18px 18px 6px;text-align:center}
+.arm-head h2{font-size:28px;line-height:1.1;color:#17452f}
+.arm-moves{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 14px}
+.arm-moves button{border:1.5px solid #cfe3cf;background:#fff;border-radius:999px;padding:9px 13px;font-weight:800;color:#315c43}
+.arm-moves button.active{background:#17452f;color:#fff}
+.arm-grid{display:grid;grid-template-columns:1fr 210px;min-height:340px}
+.arm-stage{position:relative;background-image:linear-gradient(#e3efe0 1px,transparent 1px),linear-gradient(90deg,#e3efe0 1px,transparent 1px);background-size:34px 34px}
+.arm-stage svg{width:100%;height:100%;min-height:340px;display:block}
+.arm-side{background:#17452f;color:#eaf5ec;padding:18px}
+.arm-side small{letter-spacing:.12em;text-transform:uppercase;color:#a9cbb2;font-weight:800}
+.arm-side h3{font-size:24px;margin:8px 0 14px;color:#fff}
+.arm-side label{color:#cfe3d3}
+.arm-side input[type=range]{accent-color:#ffb020;padding:0;border:0;background:transparent}
+.arm-parts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px;background:#fff}
+.arm-parts div{border:1px solid #e5eee2;border-radius:14px;padding:10px;font-size:12px}
+.arm-parts b{display:block;font-size:13px}
+.arm-foot{display:flex;gap:10px;align-items:center;padding:12px;background:#fff;border-top:1px solid #e5eee2;flex-wrap:wrap}
+.arm-foot .btn{width:auto;margin:0;padding:12px 16px}
+@media(max-width:640px){.arm-grid{grid-template-columns:1fr}.arm-parts{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -223,6 +245,58 @@ nav button.active{background:#0b5e63;color:#fff}
 </section>
 
 <section id="projetos">
+
+<div class="card" style="padding:0;overflow:hidden">
+<div class="arm-wrap">
+<div class="arm-head"><span class="chip">Projeto em destaque · veja por dentro</span>
+<h2>Seringa, água e papelão:<br>um braço robótico de verdade.</h2>
+<p class="muted small">Toca num movimento: o painel empurra a água e o braço mexe.</p></div>
+<div class="arm-moves" id="armMoves">
+<button data-move="base">01 Girar a base</button><button data-move="ombro">02 Levantar o ombro</button>
+<button data-move="cotovelo" class="active">03 Dobrar o cotovelo</button><button data-move="garra">04 Fechar a garra</button></div>
+<div class="arm-grid">
+<div class="arm-stage">
+<svg id="bracoStage" viewBox="0 0 640 420" role="img" aria-label="Braço robótico hidráulico interativo">
+<defs><linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#d9a45f"/><stop offset="1" stop-color="#b97c35"/></linearGradient></defs>
+<g id="armZoom">
+<ellipse cx="300" cy="360" rx="190" ry="26" fill="#dcead8"/>
+<g id="partBase"><rect x="205" y="330" width="190" height="24" rx="8" fill="#e8cf9f" stroke="#b97c35"/><circle cx="300" cy="330" r="34" fill="#8a4b2a"/><circle cx="300" cy="330" r="18" fill="#d96c33"/></g>
+<g id="partColuna"><rect x="282" y="225" width="36" height="112" rx="10" fill="url(#wood)"/><circle cx="300" cy="228" r="17" fill="#17452f"/><circle cx="300" cy="228" r="7" fill="#ffb020"/></g>
+<g id="armUpper"><rect x="292" y="118" width="24" height="122" rx="11" fill="url(#wood)" transform="rotate(38 300 228)"/>
+<g id="armFore"><rect x="382" y="92" width="20" height="112" rx="10" fill="#c98a42" transform="rotate(-52 392 142)"/>
+<g id="armGrip"><path id="gripL" d="M452 104 q34 -8 42 18" fill="none" stroke="#17452f" stroke-width="11" stroke-linecap="round"/><path id="gripR" d="M452 124 q36 8 38 34" fill="none" stroke="#17452f" stroke-width="11" stroke-linecap="round"/><circle cx="452" cy="114" r="14" fill="#ff6b4a"/></g>
+<circle cx="392" cy="142" r="15" fill="#17452f"/><circle cx="392" cy="142" r="6" fill="#ffb020"/></g></g>
+<g id="armCube"><rect x="500" y="322" width="34" height="34" rx="6" fill="#159a72"/></g>
+<g id="armDims" font-size="15" fill="#315c43" font-weight="700">
+<line x1="205" y1="382" x2="395" y2="382" stroke="#7aa987" stroke-dasharray="5 5"/><text x="258" y="404">base 24 cm</text>
+<line x1="150" y1="225" x2="150" y2="337" stroke="#7aa987" stroke-dasharray="5 5"/><text x="92" y="285">coluna 18 cm</text>
+<text x="398" y="70">garra abre 6 cm</text></g>
+<g id="armLabels" font-size="14" font-weight="800" fill="#17452f" opacity="0">
+<text x="92" y="345">Base giratória</text><text x="170" y="250">Coluna</text><text x="330" y="150">Braço</text><text x="420" y="205">Antebraço</text><text x="478" y="92">Garra</text></g>
+</g></svg>
+</div>
+<aside class="arm-side"><small>Dentro do projeto</small><h3>Seringas do braço</h3>
+<p class="small">Quantidade<br><b>4 seringas</b></p><p class="small">Tamanho<br><b>10 ml cada</b></p>
+<p class="small">Material<br><b>Seringas de farmácia, sem agulha</b></p>
+<label>Base <span id="vBase">50</span>%</label><input type="range" id="sBase" min="0" max="100" value="50">
+<label>Ombro <span id="vOmbro">55</span>%</label><input type="range" id="sOmbro" min="0" max="100" value="55">
+<label>Cotovelo <span id="vCotovelo">45</span>%</label><input type="range" id="sCotovelo" min="0" max="100" value="45">
+<label>Garra <span id="vGarra">30</span>%</label><input type="range" id="sGarra" min="0" max="100" value="30">
+</aside></div>
+<div class="arm-parts">
+<div><b>Base giratória</b>1 tampa + 1 base</div><div><b>Coluna</b>1 coluna</div>
+<div><b>Braço</b>2 lâminas coladas</div><div><b>Antebraço</b>2 lâminas coladas</div>
+<div><b>Garra</b>2 dedos + 1 pino</div></div>
+<div class="arm-foot">
+<button class="btn" id="armExplode">Desmontar · 8 s</button>
+<span class="muted small" id="armState">Visão montada</span>
+<label style="margin:0"><input type="checkbox" id="armDimsToggle" checked style="width:auto"> Medidas</label>
+<button class="btn secondary" id="armZoomIn">+</button><button class="btn secondary" id="armZoomOut">−</button>
+</div>
+<div style="padding:0 18px 18px;background:#fff"><h3>Como montar</h3>
+<p class="muted">1. Base de papelão com tampa giratória. 2. Coluna firme no centro. 3. Braço e antebraço com palitos/lâminas de papelão e pinos nas juntas. 4. Garra de dois dedos. 5. Liga cada seringa com mangueirinha de aquário, enche de água sem ar e testa um movimento por vez. Adulto corta e fura; seringa sempre sem agulha.</p></div>
+</div></div>
+
 <div class="card">
 <h2>150 projetos pra sair da tela</h2>
 <p class="muted">Robótica e construção com material reciclável, por idade, tempo e material que tem em casa. Favorita os que ele gostar e imprime a ficha.</p>
@@ -497,6 +571,41 @@ function openProject(id){
 ['projSearch','projAge','projCat','projTime','projFav'].forEach(id=>$('#'+id).addEventListener('input',()=>{projShown=20;renderProjects()}));
 $('#projMore').onclick=()=>{projShown+=20;renderProjects()};
 renderProjects();
+
+
+/* braço hidráulico interativo */
+let armZoomLevel=1,armExploded=0;
+function drawArm(){
+ const base=+$('#sBase').value,ombro=+$('#sOmbro').value,cot=+$('#sCotovelo').value,garra=+$('#sGarra').value;
+ $('#vBase').textContent=base;$('#vOmbro').textContent=ombro;$('#vCotovelo').textContent=cot;$('#vGarra').textContent=garra;
+ const ex=armExploded;
+ $('#partBase').setAttribute('transform',`translate(${-70*ex} ${26*ex}) scale(${1+(base-50)/500} 1)`);
+ $('#partColuna').setAttribute('transform',`translate(${-28*ex} ${-18*ex})`);
+ $('#armUpper').setAttribute('transform',`rotate(${(ombro-55)*.55} 300 228) translate(${36*ex} ${-42*ex})`);
+ $('#armFore').setAttribute('transform',`rotate(${(cot-45)*.8} 392 142) translate(${58*ex} ${-18*ex})`);
+ const g=garra/100;
+ $('#gripL').setAttribute('d',`M452 104 q${34-16*g} ${-8+20*g} ${42-22*g} ${18+8*g}`);
+ $('#gripR').setAttribute('d',`M452 124 q${36-16*g} ${8-14*g} ${38-20*g} ${34-16*g}`);
+ $('#armLabels').setAttribute('opacity',ex);
+ $('#armDims').style.display=$('#armDimsToggle').checked?'block':'none';
+ $('#armZoom').setAttribute('transform',`translate(${320-320*armZoomLevel} ${210-210*armZoomLevel}) scale(${armZoomLevel})`);
+ $('#armState').textContent=ex>0.5?'Visão desmontada — peças separadas':'Visão montada';
+}
+['sBase','sOmbro','sCotovelo','sGarra','armDimsToggle'].forEach(id=>$('#'+id).addEventListener('input',drawArm));
+const armPresets={base:[90,55,45,30],ombro:[50,95,35,30],cotovelo:[50,55,92,30],garra:[50,60,55,96]};
+$$('#armMoves button').forEach(b=>b.onclick=()=>{
+ $$('#armMoves button').forEach(x=>x.classList.toggle('active',x===b));
+ const p=armPresets[b.dataset.move],ids=['sBase','sOmbro','sCotovelo','sGarra'],from=ids.map(id=>+$('#'+id).value),t0=performance.now();
+ (function anim(t){const k=Math.min((t-t0)/700,1),e=1-Math.pow(1-k,3);ids.forEach((id,i)=>$('#'+id).value=from[i]+(p[i]-from[i])*e);drawArm();if(k<1)requestAnimationFrame(anim)})(t0);
+});
+$('#armExplode').onclick=()=>{
+ const from=armExploded,to=from>0.5?0:1,t0=performance.now();
+ $('#armExplode').textContent=to?'Montar de novo':'Desmontar · 8 s';
+ (function anim(t){const k=Math.min((t-t0)/1200,1);armExploded=from+(to-from)*(1-Math.pow(1-k,3));drawArm();if(k<1)requestAnimationFrame(anim)})(t0);
+};
+$('#armZoomIn').onclick=()=>{armZoomLevel=Math.min(1.6,armZoomLevel+.15);drawArm()};
+$('#armZoomOut').onclick=()=>{armZoomLevel=Math.max(.75,armZoomLevel-.15);drawArm()};
+drawArm();
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
