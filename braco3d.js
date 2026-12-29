@@ -84,7 +84,7 @@ const cubeTop=box(.64,.08,.64,matCoral,3.15,.65,1.15);cubeTop.rotation.y=.5;scen
 
 // 4 seringas com água + êmbolo, na mesa
 const syringes=[],plungers=[];
-const syringePos=[[-2.7,1.9],[-2.7,.95],[-2.7,0],[-2.7,-.95]];
+const syringePos=[[-2.85,2.15],[-2.85,1.45],[-2.85,.75],[-2.85,.05],[-2.85,-.65],[-2.85,-1.35]];
 syringePos.forEach(([x,z],i)=>{
  const g=new THREE.Group();g.position.set(x,.22,z);g.rotation.y=.18;
  const body=cyl(.17,1.55,matGlass,0,0,0,32);body.rotation.z=Math.PI/2;g.add(body);
@@ -99,7 +99,7 @@ syringePos.forEach(([x,z],i)=>{
  const curve=new THREE.CatmullRomCurve3([
    new THREE.Vector3(x+1.05,.22,z),new THREE.Vector3(x+1.7,.12,z*.72),
    new THREE.Vector3(-.9,.18,z*.45),new THREE.Vector3(-.35,.55,z*.28)]);
- const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,36,.035,10),new THREE.MeshStandardMaterial({color:[0xff6b4a,0xffb020,0x19a7ce,0x159a72][i],roughness:.35,transparent:true,opacity:.9}));
+ const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,36,.05,10),new THREE.MeshStandardMaterial({color:[0xff6b4a,0xff8a3d,0xffb020,0x19a7ce,0x159a72,0x7c5cd6][i],roughness:.35,transparent:true,opacity:.9}));
  tube.castShadow=true;scene.add(tube);
 });
 
@@ -118,9 +118,9 @@ const clock=new THREE.Clock();
  const g=cur.garra/100;fingerL.rotation.z=.34-g*.48;fingerR.rotation.z=-.34+g*.48;
  column.position.x=-.75*ex;upper.position.set(.55*ex,.55*ex,0);fore.position.set(.8*ex,.35*ex,0);
  wrist.position.x=1.98+.65*ex;baseHub.position.y=.48-.28*ex;
- syringes.forEach((s,i)=>{s.position.x=-2.7-.55*ex});
+ syringes.forEach((s,i)=>{s.position.x=-2.85-.55*ex});
  const vals=[cur.base,cur.ombro,cur.cotovelo,cur.garra];
- plungers.forEach((p,i)=>p.position.x=-.95+vals[i]/100*.75);
+ plungers.forEach((p,i)=>{const v=i<4?vals[i]:vals[i-4];p.position.x=-.95+v/100*.75});
  cube.position.y=.31+Math.sin(t*1.6)*.025;cubeTop.position.y=.65+Math.sin(t*1.6)*.025;
  if(!dragging)az+=Math.sin(t*.25)*.00035;
  camera.position.set(Math.sin(az)*Math.sin(pol)*dist,Math.cos(pol)*dist+2.1,Math.cos(az)*Math.sin(pol)*dist);

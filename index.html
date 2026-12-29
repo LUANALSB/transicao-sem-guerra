@@ -179,6 +179,12 @@ nav button{border-radius:20px;padding:12px 2px}
 #arm3d{height:470px}
 @media(max-width:900px){#projList{grid-template-columns:repeat(2,1fr)!important}}
 @media(max-width:520px){#projList{grid-template-columns:1fr 1fr!important}#projList .num{height:86px;font-size:24px}}
+
+.proj-hero{border-radius:24px;padding:30px;color:#fff;margin-bottom:18px;background:linear-gradient(135deg,#0d6b70,#159a72)}
+.proj-hero .big{font-size:64px;line-height:1}
+.proj-hero h2{color:#fff;font-size:34px;margin:10px 0 6px}
+.steps-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:820px){.steps-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -345,7 +351,7 @@ nav button{border-radius:20px;padding:12px 2px}
 <div id="arm3d" aria-label="Braço robótico 3D interativo — arrasta para girar"></div><div class="arm-hint">Arrasta para girar · roda do mouse aproxima</div><div id="armLabels3d">Base · Coluna · Braço · Antebraço · Garra · Seringas</div>
 </div>
 <aside class="arm-side"><small>Dentro do projeto</small><h3>Seringas do braço</h3>
-<p class="small">Quantidade<br><b>4 seringas</b></p><p class="small">Tamanho<br><b>10 ml cada</b></p>
+<p class="small">Quantidade<br><b>6 seringas</b></p><p class="small">Tamanho<br><b>10 ml cada</b></p>
 <p class="small">Material<br><b>Seringas de farmácia, sem agulha</b></p>
 <label>Base <span id="vBase">50</span>%</label><input type="range" id="sBase" min="0" max="100" value="50">
 <label>Ombro <span id="vOmbro">55</span>%</label><input type="range" id="sOmbro" min="0" max="100" value="55">
@@ -593,12 +599,25 @@ const CAT_ICON={'Papelão':'▦','Garrafa PET':'⬢','Tampinhas':'●','Canudos 
 let favs=store.get('favs',{}),projShown=24;
 const PROJECTS=PROJ_RAW.map((p,i)=>({id:i,cat:p[0],title:p[1],age:['4–6','7–9','10–14'][i%3],time:[15,30,30,60][i%4],level:['Fácil','Médio','Desafio'][i%3],mats:MATS[p[0]]}));
 $('#projCat').innerHTML='<option value="">Todos</option>'+Object.keys(MATS).map(c=>`<option>${c}</option>`).join('');
-function projSteps(p){return[
- `Separar o material: ${p.mats.join(', ')}. Adulto corta o que for duro ou pontudo.`,
+function projSteps(p){
+ const t=p.title.toLowerCase();
+ const esp=t.includes('casa')?['Desenha a planta da casa no papelão: 4 paredes, telhado e onde ficam porta e janelas.','Corta as paredes e as aberturas; a porta fica presa por um lado só, com fita como dobradiça.','Cola as paredes em pé sobre a base, reforçando os cantos por dentro com tirinhas de papelão.','Testa a porta abrindo e fechando 10 vezes; se rasgar, reforça a dobradiça com outra camada de fita.','Pinta, põe número na casa e o nome do construtor na porta.']
+ :t.includes('braço')?['Base de papelão com tampa giratória e coluna firme no centro.','Braço e antebraço com duas lâminas de papelão e pino nas juntas.','Garra de dois dedos ligada por elástico.','Liga 6 seringas sem agulha com mangueirinha de aquário, enche de água sem ar.','Testa um movimento por vez: base, ombro, cotovelo e garra pegando um cubo.']
+ :t.includes('robô')?['Desenha o robô de frente: cabeça, corpo, braços e pernas, com as medidas de cada parte.','Corta as peças e fura onde vão os pinos das articulações.','Liga braços e pernas com palito ou colchete, sem apertar: tem que girar livre.','Testa cada articulação e ajusta o furo que estiver travando.','Olhos, boca e painel no peito: o robô ganha nome e função.']
+ :t.includes('barco')||t.includes('navio')?['Corta o casco e veda todas as emendas com fita por fora.','Mastro de palito espetado numa tampinha colada no fundo.','Vela de papel presa no mastro, sem encostar na água.','Testa flutuando na bacia antes de decorar; vazou, seca e veda de novo.','Sopra a vela e marca quantos segundos cruza a bacia.']
+ :t.includes('carro')||t.includes('carrinho')?['Chassi de papelão duro, do tamanho da palma da mão.','Eixos de palito atravessando canudinhos colados embaixo.','Rodas de tampinha furadas no centro exato, senão anda torto.','Testa rolando na mesa e corrige a roda que trava.','Carroceria, número de corrida e teste de rampa com cronômetro.']
+ :t.includes('ponte')?['Duas bases firmes nas pontas e o vão livre no meio.','Tabuleiro de papelão dobrado em sanfona pra ficar rígido.','Triângulos de reforço dos lados: triângulo não entorta.','Testa com um livro de cada vez, anotando quantos aguentou.','Reforça onde dobrou e testa de novo pra bater o recorde.']
+ :t.includes('labirinto')?['Desenha o caminho da bolinha no papel antes de colar parede.','Paredes de tirinhas de papelão coladas em pé sobre a base.','Deixa uma entrada e uma saída, sem atalho escondido.','Testa inclinando a base devagar; onde a bolinha trava, alarga a curva.','Cronometra quem atravessa mais rápido sem cair nos buracos.']
+ :t.includes('foguete')?['Corpo de garrafa PET ou rolo, com a ponta em cone de papel.','Três aletas iguais embaixo, espaçadas do mesmo jeito.','Janela redonda e nome da missão escritos no corpo.','Testa o equilíbrio segurando no meio: tem que ficar quase reto.','Lançamento só com adulto, longe de rosto e de vidro.']
+ :null;
+ if(esp)return esp;
+ const porCat={'Papelão':'Corta as peças principais e monta a estrutura antes de qualquer decoração.','Garrafa PET':'Corta a garrafa com adulto e lixa a borda com fita pra não machucar.','Tampinhas':'Separa as tampinhas por cor e tamanho antes de colar.','Canudos e palitos':'Monta a armação com triângulos: é o que dá firmeza.','Caixas e embalagens':'Reforça os cantos da caixa por dentro antes de montar.','Rolos e papel':'Achata e dobra os rolos pra virar peça firme, não tubo mole.','Som e movimento':'Monta a parte que mexe primeiro e testa o movimento antes de fechar.','Natureza e luz':'Monta na sombra e testa no sol/luz pra ver o efeito de verdade.'};
+ return[`Separar o material: ${p.mats.join(', ')}. Adulto corta o que for duro ou pontudo.`,
  `Desenhar rapidinho como vai ficar o ${p.title.toLowerCase()} antes de montar.`,
- 'Montar a base primeiro e testar se fica de pé / funciona antes de decorar.',
- 'Decorar do jeito dele: cor, nome do projeto e assinatura do construtor.',
- 'Testar, ajustar o que não funcionou e mostrar pra alguém da casa.']}
+ porCat[p.cat]||'Montar a base primeiro e testar se funciona antes de decorar.',
+ 'Testar funcionando; onde travar, ajustar uma parte por vez.',
+ 'Decorar do jeito dele: cor, nome do projeto e assinatura do construtor.'];}
+
 function filteredProjects(){
  const q=$('#projSearch').value.toLowerCase(),age=$('#projAge').value,cat=$('#projCat').value,t=+$('#projTime').value,fav=$('#projFav').value;
  return PROJECTS.filter(p=>(!q||p.title.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q))&&(!age||p.age===age)&&(!cat||p.cat===cat)&&p.time<=t&&(!fav||favs[p.id]));
@@ -614,10 +633,10 @@ function renderProjects(){
 function openProject(id){
  if(!unlocked&&id>=12){document.querySelector('[data-tab="hoje"]').click();setTimeout(()=>$('#paywall').scrollIntoView({behavior:'smooth'}),80);toast('Projeto do plano completo. Dia 1 e os 12 primeiros são grátis.');return}
  const p=PROJECTS[id],d=$('#projDetail');d.style.display='block';
- d.innerHTML=`<span class="chip" style="background:#ffe8d6;color:#9a3d12">${p.cat}</span><h2 style="margin-top:10px">${p.id+1}. ${p.title}</h2>
+ d.innerHTML=`<div class="proj-hero"><div class="big">${CAT_ICON[p.cat]||'◆'}</div><h2>${p.id+1}. ${p.title}</h2><div>${p.cat} · ${p.age} anos · ${p.time} minutos · nível ${p.level}</div></div>
  <p class="muted">${p.age} anos · ${p.time} minutos · nível ${p.level}</p>
  <h3>Materiais</h3><p class="muted">${p.mats.join(' · ')}</p>
- <h3>Passo a passo</h3>${projSteps(p).map((s,i)=>`<div class="check"><span><b>Passo ${i+1}</b><span>${s}</span></span></div>`).join('')}
+ <h3>Passo a passo</h3><div class="steps-grid">${projSteps(p).map((s,i)=>`<div class="check"><span><b>Passo ${i+1}</b><span>${s}</span></span></div>`).join('')}</div>
  <h3>O que ele aprende</h3><p class="muted">Construir seguindo etapas, testar, achar onde travou e ajustar — a base de robótica e engenharia, sem tela.</p><h3>Ajuda do adulto</h3><p class="muted">${p.age==='4–6'?'Adulto junto o tempo todo; adulto corta e cola o quente.':p.age==='7–9'?'Adulto por perto; criança monta, adulto corta o duro.':'Criança lidera; adulto só no corte e no teste final.'}</p><h3>Desafio Invente</h3><p class="muted">Depois de funcionar, muda uma coisa: maior, mais rápido, outra cor, outra função. A versão dele vale mais que a cópia.</p><h3>Se não funcionar</h3><p class="muted">Não desmonta tudo: testa uma parte por vez. Caiu? Reforça a base. Não gira/não anda? Procura onde tá travando. Quebrou? Conserto faz parte do projeto — engenheiro de verdade ajusta.</p>
  <button class="btn" onclick="window.print()">Imprimir ficha do projeto</button>
  <button class="btn secondary" id="projDone">Ele fez esse projeto ✓</button>`;
