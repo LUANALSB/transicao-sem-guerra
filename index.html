@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Transição Sem Guerra — 14 dias</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#231a12">
+<meta name="description" content="Mini-app para pais: timer 10/5/2, contrato de tela, scripts e missão diária por 14 dias.">
+<style>
+:root{--bg:#fff8f0;--card:#fff;--ink:#231a12;--muted:#7a6a5c;--line:#f0e2d3;--brand:#e85d2a;--brand2:#ffb020;--ok:#1f9d63;--soft:#fff1e4;--radius:22px;--shadow:0 10px 30px rgba(90,45,10,.10)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 104px}
+.hero{background:linear-gradient(140deg,#2b1a10,#59300f 55%,#e85d2a);color:#fff;border-radius:28px;padding:24px 20px;box-shadow:var(--shadow)}
+.chip{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:34px;line-height:1.02;margin:14px 0 8px;letter-spacing:-.02em}
+.hero p{margin:0;color:#ffe8d6;line-height:1.45}
+.progress{height:10px;background:rgba(255,255,255,.22);border-radius:999px;margin-top:18px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand2),#fff);border-radius:999px;transition:width .4s}
+.progress-label{font-size:13px;margin-top:8px;color:#ffe8d6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}.card h3{margin:18px 0 8px;font-size:16px}
+.muted{color:var(--muted);line-height:1.45}.small{font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fffdfa;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:3px solid #ffd9c2;border-color:var(--brand)}
+.btn{border:0;border-radius:16px;padding:14px 16px;font-weight:800;background:var(--brand);color:#fff;width:100%;margin-top:14px}
+.btn.secondary{background:var(--soft);color:#9a3d12}.btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn:active{transform:scale(.99)}
+.check{display:flex;gap:12px;align-items:flex-start;padding:13px;border:1.5px solid var(--line);border-radius:16px;margin-top:10px;background:#fffdfa}
+.check input{width:22px;height:22px;accent-color:var(--ok);flex:0 0 auto;margin-top:1px}
+.check b{display:block}.check span{color:var(--muted);font-size:14px;line-height:1.4}
+.check.done{border-color:#bfe8d2;background:#f2fbf6}
+.phrase{background:var(--soft);border-left:5px solid var(--brand);border-radius:14px;padding:14px;line-height:1.5;font-size:17px}
+.timer{text-align:center;padding:8px 0}
+.ring{width:230px;height:230px;margin:8px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--brand) calc(var(--p,100)*1%),#f3e4d4 0)}
+.ring-in{width:196px;height:196px;border-radius:50%;background:#fff;display:grid;place-items:center;align-content:center;padding:16px}
+.time{font-size:52px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.phase{font-weight:800;color:var(--brand);margin-top:6px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.presets button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;font-weight:700}
+.presets button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.day{display:flex;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:16px;margin-top:10px;background:#fffdfa;align-items:flex-start}
+.num{width:38px;height:38px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-weight:900;color:#9a3d12;flex:0 0 auto}
+.day.done .num{background:var(--ok);color:#fff}.day b{display:block}.day span{color:var(--muted);font-size:14px;line-height:1.4}
+.day button{margin-left:auto;border:0;background:var(--soft);border-radius:10px;padding:8px 10px;font-weight:800;color:#9a3d12;flex:0 0 auto}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(528px,calc(100% - 24px));background:rgba(35,26,18,.96);border-radius:22px;display:grid;grid-template-columns:repeat(6,1fr);padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.25);z-index:10}
+nav button{border:0;background:transparent;color:#cdbbab;border-radius:14px;padding:9px 2px;font-size:12px;font-weight:800}
+nav button.active{background:#fff;color:var(--ink)}
+section{display:none}section.active{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.contract{white-space:pre-wrap;line-height:1.65;background:#fffdfa;border:1.5px dashed #e8c9a8;border-radius:16px;padding:16px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:14px}
+.bars i{flex:1;background:linear-gradient(180deg,var(--brand2),var(--brand));border-radius:8px 8px 3px 3px;min-height:6px}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:96px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media print{nav,.hero,.btn{display:none}body{background:#fff}.wrap{padding:0}section{display:none!important}#contrato{display:block!important}.card{box-shadow:none;border:0}}
+
+/* ===== v3 redesign — identidade teal/creme/coral ===== */
+:root{--bg:#fff7ea;--card:#fffdf8;--ink:#173a3d;--muted:#6d7f7c;--line:#eadfce;--brand:#ff6b4a;--brand2:#ffb020;--ok:#159a72;--soft:#e6f3f1;--shadow:0 14px 34px rgba(11,94,99,.12)}
+body{background:radial-gradient(900px 500px at 85% -5%,#ffe3c2 0,transparent 60%),radial-gradient(700px 500px at -10% 20%,#d9efe9 0,transparent 55%),var(--bg)}
+.hero{padding:0;overflow:hidden;background:#0b5e63;border-radius:32px}
+.hero-img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.hero-body{padding:20px 22px 22px;background:linear-gradient(160deg,#0b5e63,#083f45)}
+.hero h1{font-size:38px;margin:10px 0 6px}
+.chip{background:#ffb020;color:#173a3d;border:0}
+.card{border-radius:26px;padding:20px;border-color:#f1e4cf}
+.card h2{font-size:23px}
+.btn{background:linear-gradient(135deg,#ff6b4a,#ff8a3d);box-shadow:0 10px 22px rgba(255,107,74,.32);border-radius:18px;padding:16px}
+.btn.secondary{background:#e6f3f1;color:#0b5e63;box-shadow:none}
+.phrase{background:#fff3df;border-left-color:#ffb020}
+.check,.day{border-radius:18px;background:#fff}
+nav{background:rgba(255,253,248,.96);backdrop-filter:blur(10px);border:1px solid #eadfce;box-shadow:0 18px 44px rgba(11,94,99,.22)}
+nav button{color:#7b8b88;font-size:11px;padding:10px 1px}
+nav button.active{background:#0b5e63;color:#fff}
+#sos{background:#ff4d4d!important}
+.ring{background:conic-gradient(#ff6b4a calc(var(--p,100)*1%),#e9f0e6 0)}
+.phase{color:#0b5e63}
+#projList{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+#projList .day{flex-direction:column;gap:8px;padding:0;overflow:hidden;margin:0;box-shadow:0 8px 20px rgba(11,94,99,.08)}
+#projList .num{width:100%;height:64px;border-radius:0;font-size:24px;color:#fff;background:linear-gradient(135deg,#0b5e63,#159a72)}
+#projList .day:nth-child(4n+2) .num{background:linear-gradient(135deg,#ff6b4a,#ffb020)}
+#projList .day:nth-child(4n+3) .num{background:linear-gradient(135deg,#7c5cd6,#ff8ab0)}
+#projList .day:nth-child(4n) .num{background:linear-gradient(135deg,#e9a13b,#d96c33)}
+#projList .day>div:nth-child(2){padding:0 12px}
+#projList .day button{margin:0 12px 12px;width:calc(100% - 24px);padding:11px}
+#projList .day button[data-fav]{position:absolute}
+#projList .day{position:relative}
+#projList .day button[data-fav]{top:8px;right:8px;width:38px;height:38px;margin:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:18px;padding:0}
+@media(max-width:380px){#projList{grid-template-columns:1fr}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+<img class="hero-img" src="hero.webp" alt="Mãe e filho construindo um robô de papelão juntos, celular longe na mesinha">
+<div class="hero-body">
+<span class="chip">Plano de 14 dias + 150 projetos</span>
+<h1>Transição Sem Guerra</h1>
+<p>Não é tirar a tela de surpresa. É avisar, combinar e trocar por outra coisa — um dia de cada vez.</p>
+<div class="progress"><i id="progressBar"></i></div>
+<div class="progress-label" id="progressLabel">Dia 1: uma transição combinada</div>
+</div>
+</header>
+
+<section id="hoje" class="active">
+<div class="card">
+<h2>Começa por aqui</h2>
+<p class="muted">Preenche uma vez. O app usa esses nomes no contrato e nos scripts.</p>
+<div class="grid">
+<div><label for="mae">Teu nome</label><input id="mae" placeholder="Ex.: Ana" autocomplete="name"></div>
+<div><label for="crianca">Nome da criança</label><input id="crianca" placeholder="Ex.: Pedro"></div>
+<div><label for="idade">Idade</label><input id="idade" inputmode="numeric" placeholder="Ex.: 7"></div>
+<div><label for="horario">Horário de terminar</label><input id="horario" type="time"></div>
+</div>
+<label for="aparelho">O que ele mais usa?</label>
+<select id="aparelho"><option>celular</option><option>tablet</option><option>TV</option><option>videogame</option></select>
+<label for="ponte">Atividade logo depois da tela</label>
+<select id="ponte"><option>lanche + água</option><option>banho</option><option>desenho ou massinha</option><option>bola ou pátio</option><option>ajudar numa tarefa curta</option></select>
+<button class="btn" id="saveProfile">Salvar e montar meu plano</button>
+</div>
+
+<div class="card">
+<h2>Missão de hoje</h2>
+<p class="muted" id="missionIntro">Sucesso não é “não chorou”. Sucesso é avisar, manter o combinado e registrar.</p>
+<div id="checks"></div>
+</div>
+
+<div class="card">
+<h2>Registrar a reação</h2>
+<p class="muted">Depois que acalmar. Sem sermão, só o dado pra ajustar amanhã.</p>
+<label for="duracao">Quanto tempo durou a reação?</label>
+<select id="duracao"><option value="1">Menos de 5 minutos</option><option value="2">De 5 a 15 minutos</option><option value="3">Mais de 15 minutos</option></select>
+<label for="dificuldade">Pra ti, de 0 a 10, quanto foi difícil? <b id="difVal">5</b></label>
+<input id="dificuldade" type="range" min="0" max="10" value="5">
+<button class="btn secondary" id="saveRecord">Salvar registro de hoje</button>
+<div class="bars" id="bars" aria-label="Histórico de dificuldade"></div>
+<p class="muted small" id="historyLabel">Nenhum registro ainda.</p>
+</div>
+
+<div class="card" id="paywall">
+<h2>Dia 1 grátis. Dias 2–14 completos.</h2>
+<p class="muted">O Dia 1 é aberto pra mãe provar. O plano completo libera as 14 missões, scripts por idade, biblioteca de atividades-ponte e acompanhamento no WhatsApp por <b>R$ 47</b>, pagamento único.</p>
+<button class="btn" id="buyBtn">Quero os 14 dias — R$ 47</button>
+<label for="unlockCode">Já pagou? Cola o código de liberação</label>
+<div class="grid"><input id="unlockCode" placeholder="Código recebido no WhatsApp"><button class="btn secondary" id="unlockBtn" style="margin-top:0">Liberar</button></div>
+<p class="muted small" id="lockStatus"></p>
+</div>
+
+<div class="card">
+<h2>Atividade-ponte pra agora</h2>
+<p class="muted">Escolhe pelo tempo e pelo que tem em casa. Começa em menos de 1 minuto.</p>
+<div class="grid">
+<div><label for="actTime">Tempo</label><select id="actTime"><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option></select></div>
+<div><label for="actMat">Material</label><select id="actMat"><option value="nada">Nada / só o corpo</option><option value="cozinha">Cozinha</option><option value="papel">Papel e lápis</option><option value="bola">Bola / pátio</option></select></div>
+</div>
+<button class="btn secondary" id="actBtn">Me dá uma atividade</button>
+<div class="phrase" id="actOut" style="margin-top:12px">Toca no botão e eu escolho uma pra idade cadastrada.</div>
+</div>
+
+<div class="card">
+<h2>Mensagens do WhatsApp</h2>
+<p class="muted">Acompanhamento pronto pra copiar: boas-vindas, missão do dia e venda do Dia 2.</p>
+<div id="waList"></div>
+</div>
+
+<div class="card">
+<h2>Painel do operador</h2>
+<p class="muted small">Métricas deste aparelho, exportação dos registros e configuração do checkout. O link de pagamento fica salvo só aqui.</p>
+<label for="checkoutUrl">Link de checkout (R$ 47)</label>
+<input id="checkoutUrl" placeholder="https://pay.exemplo.com/...">
+<button class="btn ghost" id="saveCheckout">Salvar checkout</button>
+<button class="btn ghost" id="exportBtn">Exportar registros (CSV)</button>
+<p class="muted small" id="opStats"></p>
+</div>
+</section>
+
+<section id="timer">
+<div class="card timer">
+<h2>Timer da transição</h2>
+<p class="muted">Avisa faltando <b>10, 5 e 2 minutos</b>. A escolha é <i>como</i> terminar, não <i>se</i> vai terminar.</p>
+<div class="ring" id="ring"><div class="ring-in"><div class="time" id="time">10:00</div><div class="phase" id="phase">Pronto pra começar</div></div></div>
+<div class="phrase" id="timerPhrase">“Faltam 10 minutos. Quando tocar, a gente guarda e vai pra atividade combinada.”</div>
+<div class="presets" id="presets">
+<button data-min="0.5">Teste 30s</button><button data-min="10" class="active">10 min</button><button data-min="20">20 min</button><button data-min="30">30 min</button>
+</div>
+<button class="btn" id="startTimer">Começar contagem</button>
+<button class="btn ghost" id="resetTimer">Reiniciar</button>
+</div>
+</section>
+
+<section id="scripts">
+<div class="card">
+<h2>O que falar na hora</h2>
+<p class="muted">Frase curta, mesma frase. Não negocia no meio do grito.</p>
+<div id="scriptList"></div>
+</div>
+</section>
+
+<section id="contrato">
+<div class="card">
+<h2>Contrato de tela</h2>
+<p class="muted">Isso não é castigo. É pra ele saber o que vai acontecer e não ser pego de surpresa.</p>
+<div class="contract" id="contractText"></div>
+<button class="btn" id="copyContract">Copiar contrato</button>
+<button class="btn secondary" onclick="window.print()">Imprimir / salvar em PDF</button>
+</div>
+</section>
+
+<section id="dias">
+<div class="card">
+<h2>Os 14 dias</h2>
+<p class="muted">Um passo por dia. Marca quando fizer — o progresso fica salvo neste aparelho.</p>
+<div id="dayList"></div>
+</div>
+<div class="card">
+<h2>Precisa de ajuda no caminho?</h2>
+<p class="muted">Este plano organiza a rotina da casa. Não é tratamento nem diagnóstico. Se houver risco de alguém se machucar, a prioridade é segurança e ajuda adequada.</p>
+</div>
+</section>
+
+<section id="projetos">
+<div class="card">
+<h2>150 projetos pra sair da tela</h2>
+<p class="muted">Robótica e construção com material reciclável, por idade, tempo e material que tem em casa. Favorita os que ele gostar e imprime a ficha.</p>
+<input id="projSearch" placeholder="Buscar projeto... ex.: robô, barco, labirinto">
+<div class="grid">
+<div><label for="projAge">Idade</label><select id="projAge"><option value="">Todas</option><option>4–6</option><option>7–9</option><option>10–14</option></select></div>
+<div><label for="projCat">Material</label><select id="projCat"><option value="">Todos</option></select></div>
+<div><label for="projTime">Tempo máximo</label><select id="projTime"><option value="999">Qualquer</option><option value="15">Até 15 min</option><option value="30">Até 30 min</option><option value="60">Até 1 hora</option></select></div>
+<div><label for="projFav">Mostrar</label><select id="projFav"><option value="">Todos</option><option value="fav">Só favoritos</option></select></div>
+</div>
+<p class="muted small" id="projCount"></p>
+<div id="projList"></div>
+<button class="btn ghost" id="projMore">Mostrar mais projetos</button>
+</div>
+<div class="card" id="projDetail" style="display:none"></div>
+</section>
+</main>
+
+<nav aria-label="Navegação">
+<button data-tab="hoje" class="active">Hoje</button>
+<button data-tab="timer">Timer</button>
+<button data-tab="scripts">Scripts</button>
+<button data-tab="contrato">Contrato</button>
+<button data-tab="dias">14 dias</button>
+<button data-tab="projetos">Projetos</button>
+</nav>
+<button id="sos" aria-label="SOS birra: abrir script agora" style="position:fixed;right:16px;bottom:96px;z-index:15;border:0;border-radius:999px;background:#c81e1e;color:#fff;font-weight:900;padding:14px 18px;box-shadow:0 12px 30px rgba(200,30,30,.35)">SOS birra</button>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('tsg_'+k))??d}catch(e){return d}},set(k,v){localStorage.setItem('tsg_'+k,JSON.stringify(v))}};
+let profile=store.get('profile',{}), checks=store.get('checks',{}), days=store.get('days',{}), records=store.get('records',[]);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function name(){return profile.crianca||'ele'} function ponte(){return profile.ponte||'atividade combinada'}
+
+const missions=[
+['Escolher o horário de terminar','Um momento em que tu consegue manter o combinado. Não escolhe o pior momento do dia.'],
+['Avisar faltando 10, 5 e 2 minutos','Usa o timer daqui. Sem surpresa, sem pegar de repente.'],
+['Deixar a atividade-ponte pronta','Precisa começar em menos de 1 minuto depois que a tela acaba.'],
+['Cumprir sem negociar no grito','Pode acolher o sentimento sem mudar o combinado.'],
+['Registrar quanto durou a reação','Menos de 5, de 5 a 15 ou mais de 15 minutos.']];
+function renderChecks(){
+ $('#checks').innerHTML=missions.map((m,i)=>`<label class="check ${checks[i]?'done':''}"><input type="checkbox" data-check="${i}" ${checks[i]?'checked':''}><span><b>${m[0]}</b><span>${m[1]}</span></span></label>`).join('');
+ $$('[data-check]').forEach(c=>c.onchange=()=>{checks[c.dataset.check]=c.checked;store.set('checks',checks);renderChecks();renderProgress()});
+}
+const dayData=[
+['Uma transição combinada','Avisar 10/5/2, atividade-ponte pronta, registrar a reação.'],
+['Ajustar o que travou','Olhar o registro de ontem: aviso, horário, negociação ou atividade seguinte.'],
+['Contrato assinado','Preencher, assinar e colar onde o aparelho fica guardado.'],
+['Os adultos na mesma regra','Ninguém libera “só mais 5 minutinhos” por fora.'],
+['Manhã sem tela primeiro','Antes da primeira tela: água, luz do dia e uma tarefa curta.'],
+['Onde o aparelho dorme','Definir o lugar de carregar fora do quarto, se a idade permitir.'],
+['Revisão da semana 1','Comparar duração das reações. O que melhorou, mantém.'],
+['Escolha dentro do limite','A criança escolhe a atividade-ponte entre duas opções tuas.'],
+['Horário de fim de semana','Combinar antes, não negociar durante.'],
+['Quando outro adulto libera','Script pronto pra avós e visitas, sem briga na frente dele.'],
+['Reduzir um bloco','Cortar um bloco de tela e trocar por atividade física ou brincadeira.'],
+['Ele avisa sozinho','Treinar ele a olhar o timer e anunciar os 5 minutos.'],
+['Dia de teste real','Um dia inteiro com a regra nova, sem exceção escondida.'],
+['A regra que fica','Fechar a rotina definitiva da casa e comemorar o que ele conseguiu.']];
+function renderDays(){
+ $('#dayList').innerHTML=dayData.map((d,i)=>`<div class="day ${days[i]?'done':''}"><div class="num">${days[i]?'✓':i+1}</div><div><b>Dia ${i+1} — ${d[0]}</b><span>${d[1]}</span></div><button data-day="${i}">${days[i]?'Desfazer':'Feito'}</button></div>`).join('');
+ $$('[data-day]').forEach(b=>b.onclick=()=>{const i=b.dataset.day;days[i]=!days[i];store.set('days',days);renderDays();renderProgress()});
+}
+function renderProgress(){
+ const done=Object.values(days).filter(Boolean).length, pct=Math.round(done/14*100);
+ $('#progressBar').style.width=pct+'%';
+ $('#progressLabel').textContent=done?`${done} de 14 dias feitos (${pct}%)`:'Dia 1: uma transição combinada';
+}
+const scripts=[
+['Faltam 10 minutos','“Faltam 10 minutos. Quando tocar, a gente guarda e vai pra [ponte].”'],
+['Faltam 5 minutos','“Faltam 5 minutos. Como tu quer terminar: essa partida, esse vídeo ou pausa agora?”'],
+['Faltam 2 minutos','“Faltam 2 minutos. Tu guarda ou eu guardo?”'],
+['Timer tocou','“Acabou por agora. Vamos pra [ponte].”'],
+['“Só mais um pouco!”','“Eu sei que tu quer mais. Hoje o combinado terminou.” Repete no máximo duas vezes.'],
+['Chorando','“Tu tá bravo. Eu fico aqui contigo. A tela acabou por agora.”'],
+['Tentou bater ou jogar','“Eu não vou deixar tu bater. Vou afastar isso pra ninguém se machucar.”'],
+['Depois que acalmar','“Foi difícil parar. Tu conseguiu atravessar. Agora vamos pra [ponte].” Sem sermão.']];
+function renderScripts(){
+ $('#scriptList').innerHTML=scripts.map(s=>`<h3>${s[0]}</h3><div class="phrase">${s[1].replaceAll('[ponte]',ponte())}</div>`).join('');
+}
+function renderContract(){
+ const h=profile.horario?` às ${profile.horario}`:'';
+ $('#contractText').textContent=`NOSSO COMBINADO DE TELA
+
+Nome: ${profile.crianca||'________________'}${profile.idade?` (${profile.idade} anos)`:''}
+
+1. Minha tela termina${h}, com aviso faltando 10, 5 e 2 minutos.
+2. Quando o timer tocar, eu guardo o ${profile.aparelho||'aparelho'} no lugar combinado.
+3. Depois da tela, eu vou: ${ponte()}.
+4. Eu posso ficar bravo ou triste. Bater, jogar coisas e machucar não pode.
+5. Se eu quiser mais tempo, peço com calma antes de começar. Durante a birra, o combinado não muda.
+6. Os adultos também cumprem e não liberam tempo escondido.
+
+Assinatura da criança: ____________________
+Assinatura do adulto: ${profile.mae||'____________________'}
+Data: ____/____/________`;
+}
+function renderRecords(){
+ $('#bars').innerHTML=records.slice(-14).map(r=>`<i style="height:${8+r.dificuldade*8}px" title="${r.data}: dificuldade ${r.dificuldade}/10"></i>`).join('');
+ $('#historyLabel').textContent=records.length?`${records.length} registro(s). Último: dificuldade ${records.at(-1).dificuldade}/10.`:'Nenhum registro ainda.';
+}
+function fillProfile(){['mae','crianca','idade','horario','aparelho','ponte'].forEach(k=>{if(profile[k])$('#'+k).value=profile[k]})}
+$('#saveProfile').onclick=()=>{
+ profile={};['mae','crianca','idade','horario','aparelho','ponte'].forEach(k=>profile[k]=$('#'+k).value.trim());
+ store.set('profile',profile);renderScripts();renderContract();
+ toast(`Plano montado${profile.crianca?' pra '+profile.crianca:''}. Agora é a missão de hoje.`);
+};
+$('#dificuldade').oninput=e=>$('#difVal').textContent=e.target.value;
+$('#saveRecord').onclick=()=>{
+ records.push({data:new Date().toLocaleDateString('pt-BR'),duracao:+$('#duracao').value,dificuldade:+$('#dificuldade').value});
+ store.set('records',records);renderRecords();toast('Registro salvo. Amanhã a gente ajusta com esse dado.');
+};
+$('#copyContract').onclick=async()=>{try{await navigator.clipboard.writeText($('#contractText').textContent);toast('Contrato copiado.')}catch(e){toast('Não consegui copiar aqui — usa imprimir/PDF.')}};
+$$('nav button').forEach(b=>b.onclick=()=>{
+ $$('nav button').forEach(x=>x.classList.toggle('active',x===b));
+ $$('section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));
+ window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* Timer com avisos 10/5/2 */
+let total=600,left=600,tick=null;
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function beep(n=1){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.12;o.start(ctx.currentTime+i*.25);o.stop(ctx.currentTime+i*.25+.18)}}catch(e){} if(navigator.vibrate)navigator.vibrate(200)}
+function phaseFor(s){
+ if(s<=0)return['Acabou','“Acabou por agora. Vamos pra '+ponte()+'.”'];
+ if(s<=120)return['Faltam 2 minutos','“Faltam 2 minutos. Tu guarda ou eu guardo?”'];
+ if(s<=300)return['Faltam 5 minutos','“Faltam 5 minutos. Como tu quer terminar?”'];
+ return['Faltam 10 minutos','“Faltam 10 minutos. Quando tocar, a gente guarda e vai pra '+ponte()+'.”'];
+}
+function drawTimer(){
+ $('#time').textContent=fmt(Math.max(left,0));
+ $('#ring').style.setProperty('--p',total?left/total*100:0);
+ const[ph,fr]=phaseFor(left);$('#phase').textContent=tick?ph:'Pronto pra começar';$('#timerPhrase').textContent=fr;
+}
+$$('#presets button').forEach(b=>b.onclick=()=>{
+ $$('#presets button').forEach(x=>x.classList.toggle('active',x===b));
+ clearInterval(tick);tick=null;total=left=Math.round(+b.dataset.min*60);
+ $('#startTimer').textContent='Começar contagem';drawTimer();
+});
+$('#startTimer').onclick=()=>{
+ if(tick){clearInterval(tick);tick=null;$('#startTimer').textContent='Continuar';drawTimer();return}
+ if(left<=0)left=total;
+ $('#startTimer').textContent='Pausar';beep(1);
+ let lastPhase=phaseFor(left)[0];
+ tick=setInterval(()=>{
+   left--;const ph=phaseFor(left)[0];
+   if(ph!==lastPhase){lastPhase=ph;beep(left<=0?3:2);toast(ph)}
+   if(left<=0){clearInterval(tick);tick=null;$('#startTimer').textContent='Começar de novo'}
+   drawTimer();
+ },1000);
+ drawTimer();
+};
+$('#resetTimer').onclick=()=>{clearInterval(tick);tick=null;left=total;$('#startTimer').textContent='Começar contagem';drawTimer()};
+
+$('#sos').onclick=()=>{document.querySelector('[data-tab="scripts"]').click();toast('Respira. Frase curta, mesma frase: “Tu tá bravo. Eu tô aqui. A tela acabou por agora.”')};
+fillProfile();renderChecks();renderDays();renderProgress();renderScripts();renderContract();renderRecords();drawTimer();
+
+/* ===== v2: sistema completo ===== */
+let unlocked=store.get('unlocked',false);
+const CHECKOUT_DEFAULT='';
+function checkout(){return store.get('checkout','')||CHECKOUT_DEFAULT}
+function renderLock(){
+ $('#lockStatus').textContent=unlocked?'Plano completo liberado neste aparelho.':'Versão grátis: Dia 1 aberto, dias 2–14 travados.';
+ $('#buyBtn').textContent=unlocked?'Plano completo liberado ✓':'Quero os 14 dias — R$ 47';
+ $('#checkoutUrl').value=checkout();
+ const done=Object.values(days).filter(Boolean).length;
+ $('#opStats').textContent=`Dias feitos: ${done}/14 · Registros: ${records.length} · Perfil: ${profile.crianca||'não preenchido'} · Acesso: ${unlocked?'completo':'grátis'}`;
+}
+$('#buyBtn').onclick=()=>{const u=checkout();if(u){window.open(u,'_blank')}else{toast('Checkout ainda não ligado. Operador: cola o link no painel abaixo.')}};
+$('#saveCheckout').onclick=()=>{store.set('checkout',$('#checkoutUrl').value.trim());renderLock();toast('Checkout salvo neste aparelho.')};
+$('#unlockBtn').onclick=()=>{
+ const code=$('#unlockCode').value.trim().toUpperCase();
+ if(code.length>=6){unlocked=true;store.set('unlocked',true);renderDays();renderLock();toast('Plano completo liberado. Bem-vinda aos 14 dias.')}
+ else toast('Código inválido. Confere o que chegou no WhatsApp.');
+};
+/* trava dias 2-14 na versão grátis */
+const _renderDays=renderDays;
+renderDays=function(){
+ $('#dayList').innerHTML=dayData.map((d,i)=>{
+  const locked=!unlocked&&i>0;
+  return `<div class="day ${days[i]?'done':''}" style="${locked?'opacity:.55':''}"><div class="num">${locked?'🔒':days[i]?'✓':i+1}</div><div><b>Dia ${i+1} — ${d[0]}</b><span>${locked?'Liberado no plano completo de R$ 47.':d[1]}</span></div>${locked?'<button data-buy="1">Liberar</button>':`<button data-day="${i}">${days[i]?'Desfazer':'Feito'}</button>`}</div>`}).join('');
+ $$('[data-day]').forEach(b=>b.onclick=()=>{const i=b.dataset.day;days[i]=!days[i];store.set('days',days);renderDays();renderProgress();renderLock()});
+ $$('[data-buy]').forEach(b=>b.onclick=()=>{document.querySelector('[data-tab="hoje"]').click();setTimeout(()=>$('#paywall').scrollIntoView({behavior:'smooth'}),80)});
+};
+/* biblioteca de atividades-ponte por tempo/material/idade */
+const acts={
+ '5-nada':['Corrida até a porta e volta, 3 vezes, cronometrando.','Estátua: música imaginária, parou, congelou.','10 pulos + 5 respirações de vela (sopra devagar).'],
+ '5-cozinha':['Ele escolhe a fruta e monta o prato do lanche.','Encher a garrafa de água dele sozinho.','Separar 5 colheres e 5 garfos na gaveta.'],
+ '5-papel':['Desenhar a tela que acabou, do jeito dele.','Rabisco cronometrado: o que der em 2 minutos.','Escrever/desenhar o nome com letras gigantes.'],
+ '5-bola':['10 chutes no alvo (parede ou balde).','Quicar a bola contando até 20.','Corrida com a bola até o portão e volta.'],
+ '15-nada':['Circuito em casa: pular, agachar, equilibrar num pé só.','Caça ao tesouro: achar 5 coisas vermelhas.','Dança livre com 3 músicas que ele escolher.'],
+ '15-cozinha':['Montar o lanche dele com 3 escolhas tuas.','Ajudar a lavar a louça leve, com espuma.','Fazer um suco junto, ele aperta a fruta.'],
+ '15-papel':['História em quadrinhos de 4 quadros sobre o dia.','Dobradura simples de papel: avião e testar.','Mapa da casa desenhado por ele.'],
+ '15-bola':['Futebol de 1 contra 1, gol vale 1, até 5.','Boliche com garrafas vazias.','Passar a bola sem deixar cair, contar o recorde.'],
+ '30-nada':['Passeio curto no quarteirão, ele escolhe o caminho.','Banho demorado com brinquedo na água.','Montar uma cabana com lençol e almofadas.'],
+ '30-cozinha':['Receita simples juntos: bolo de caneca ou sanduíche montado.','Ele é o chef: escolhe o cardápio do lanche da família.','Separar e organizar a despensa baixa com ele.'],
+ '30-papel':['Livro dele: 6 páginas, desenho + frase ditada.','Jogo da memória desenhado por ele.','Cartão pra alguém da família, feito à mão.'],
+ '30-bola':['Treino de craque: chute, corrida e comemoração.','Piquenique no pátio com bola depois.','Circuito com bola: cones de chinelo e cronômetro.']};
+let actIdx=0;
+$('#actBtn').onclick=()=>{
+ const list=acts[$('#actTime').value+'-'+$('#actMat').value]||acts['5-nada'];
+ const idade=+profile.idade||0;
+ const extra=idade&&idade<=5?' (fica junto, frase curta)':idade>=10?' (deixa ele liderar, tu só acompanha)':'';
+ $('#actOut').textContent=list[actIdx++%list.length]+extra;
+};
+/* mensagens WhatsApp prontas */
+function renderWA(){
+ const mae=profile.mae||'[nome]',cri=profile.crianca||'[criança]';
+ const msgs=[
+ ['Boas-vindas (Dia 1 grátis)',`Oi, ${mae}. Hoje é o Dia 1 do plano pra organizar a tela do ${cri}. Meta de hoje: uma transição combinada, com aviso faltando 10, 5 e 2 minutos e uma atividade pronta logo depois. Me responde: que horas costuma ser a briga aí?`],
+ ['Missão do dia',`Bom dia, ${mae}. Missão de hoje no app: abre a aba 14 dias e faz só o passo de hoje. Depois me conta quanto tempo durou a reação: menos de 5, de 5 a 15 ou mais de 15 minutos.`],
+ ['Venda Dia 2 — R$ 47',`${mae}, ontem foi só a primeira transição. Nos próximos 13 dias a gente transforma isso em rotina: contrato, scripts por idade, atividades-ponte e ajuste diário comigo no WhatsApp. O plano completo é R$ 47, pagamento único: ${checkout()||'[link de checkout]'}. Assim que confirmar, te mando o código que libera todos os dias no app.`]];
+ $('#waList').innerHTML=msgs.map((m,i)=>`<h3>${m[0]}</h3><div class="phrase" style="font-size:15px">${m[1]}</div><button class="btn ghost" data-wa="${i}">Copiar mensagem</button>`).join('');
+ $$('[data-wa]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(msgs[b.dataset.wa][1]);toast('Mensagem copiada.')}catch(e){toast('Não consegui copiar aqui.')}});
+}
+/* exportação do operador */
+$('#exportBtn').onclick=()=>{
+ const csv='data,duracao,dificuldade\n'+records.map(r=>`${r.data},${r.duracao},${r.dificuldade}`).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='registros-transicao.csv';a.click();
+ toast('CSV exportado.');
+};
+/* scripts adaptados por idade */
+const _renderScripts=renderScripts;
+renderScripts=function(){
+ _renderScripts();
+ const idade=+profile.idade||0;
+ const nota=idade&&idade<=5?'Idade 3–5: frases de no máximo 6 palavras, timer visual e atividade física imediata.':idade>=10?'Idade 10+: negociar horários fora do momento de uso, aparelho dormindo fora do quarto, sem invadir mensagens.':'Idade 6–9: contrato assinado e colado onde o aparelho fica, estrela por transição cumprida (sem trocar por mais tela).';
+ $('#scriptList').insertAdjacentHTML('afterbegin',`<div class="phrase" style="font-size:15px;margin-bottom:8px">${nota}</div>`);
+};
+const _saveProfile=$('#saveProfile').onclick;
+$('#saveProfile').onclick=()=>{_saveProfile();renderWA();renderLock()};
+renderDays();renderWA();renderLock();
+
+/* ===== 150 projetos recicláveis ===== */
+const PROJ_RAW=[["Papelão", "Robô articulado"], ["Papelão", "Casa com portas que abrem"], ["Papelão", "Garagem para carrinhos"], ["Papelão", "Labirinto de bolinha"], ["Papelão", "Teatro de sombras"], ["Papelão", "Ponte que aguenta livros"], ["Papelão", "Castelo com torre"], ["Papelão", "Máquina de garra manual"], ["Papelão", "Relógio de ponteiros móveis"], ["Papelão", "Elevador com barbante"], ["Papelão", "Pista de corrida inclinada"], ["Papelão", "Cofrinho com trava"], ["Papelão", "Moldura porta-retrato"], ["Papelão", "Cenário de cidade"], ["Papelão", "Barco que flutua com vela"], ["Papelão", "Asas de avião para vestir"], ["Papelão", "Escudo e espada de brincadeira"], ["Papelão", "Tabuleiro de jogo da memória"], ["Papelão", "Organizador de mesa"], ["Papelão", "Fantoche de mão gigante"], ["Garrafa PET", "Foguete de água e ar (com adulto)"], ["Garrafa PET", "Submarino que sobe e desce"], ["Garrafa PET", "Regador para plantas"], ["Garrafa PET", "Vaso autoirrigável"], ["Garrafa PET", "Boliche de garrafas"], ["Garrafa PET", "Aquário de faz de conta"], ["Garrafa PET", "Moinho de vento"], ["Garrafa PET", "Cata-vento giratório"], ["Garrafa PET", "Porta-lápis decorado"], ["Garrafa PET", "Comedouro para passarinhos"], ["Garrafa PET", "Lupa com água"], ["Garrafa PET", "Telefone de fio"], ["Garrafa PET", "Chocalho colorido"], ["Garrafa PET", "Funil para areia"], ["Garrafa PET", "Lanterna com papel celofane"], ["Garrafa PET", "Carrinho com rodas de tampinha"], ["Garrafa PET", "Peixe articulado"], ["Garrafa PET", "Nave espacial"], ["Garrafa PET", "Relógio de areia"], ["Garrafa PET", "Terrário fechado"], ["Tampinhas", "Jogo da velha portátil"], ["Tampinhas", "Damas recicladas"], ["Tampinhas", "Mosaico de tampinhas"], ["Tampinhas", "Carrinho de tampinha"], ["Tampinhas", "Piões coloridos"], ["Tampinhas", "Dominó de cores"], ["Tampinhas", "Pescaria magnética (com adulto)"], ["Tampinhas", "Ábaco de contagem"], ["Tampinhas", "Chaveiro personalizado"], ["Tampinhas", "Quadro de letras"], ["Tampinhas", "Labirinto de equilíbrio"], ["Tampinhas", "Torre mais alta"], ["Tampinhas", "Jogo de argolas"], ["Tampinhas", "Relógio de tampinhas"], ["Tampinhas", "Robô de tampinhas coladas"], ["Tampinhas", "Carimbo de tinta"], ["Tampinhas", "Trilha de tabuleiro"], ["Tampinhas", "Medalha de campeão"], ["Tampinhas", "Flor de tampinhas"], ["Tampinhas", "Contador de pontos"], ["Canudos e palitos", "Ponte de palitos"], ["Canudos e palitos", "Catapulta de palitos"], ["Canudos e palitos", "Casa de palitos"], ["Canudos e palitos", "Estrela geométrica"], ["Canudos e palitos", "Móbile giratório"], ["Canudos e palitos", "Bolha de sabão gigante"], ["Canudos e palitos", "Flauta de canudos"], ["Canudos e palitos", "Estrutura de torre alta"], ["Canudos e palitos", "Jangada de palitos"], ["Canudos e palitos", "Arco e flecha de brincadeira (sem ponta)"], ["Canudos e palitos", "Esqueleto de dinossauro"], ["Canudos e palitos", "Roda-gigante manual"], ["Canudos e palitos", "Guindaste com barbante"], ["Canudos e palitos", "Tenda de palitos"], ["Canudos e palitos", "Desenho com palitos colados"], ["Canudos e palitos", "Avião de palitos"], ["Canudos e palitos", "Cerca para fazendinha"], ["Canudos e palitos", "Porta-retrato rústico"], ["Canudos e palitos", "Labirinto vertical"], ["Canudos e palitos", "Braço robótico de papelão e palitos"], ["Caixas e embalagens", "Cidade inteira de caixas"], ["Caixas e embalagens", "Forno de brincadeira"], ["Caixas e embalagens", "Caixa registradora"], ["Caixas e embalagens", "Máquina do tempo"], ["Caixas e embalagens", "Túnel para carrinhos"], ["Caixas e embalagens", "Biblioteca miniatura"], ["Caixas e embalagens", "Teatro de fantoches"], ["Caixas e embalagens", "Cozinha de faz de conta"], ["Caixas e embalagens", "Posto de gasolina"], ["Caixas e embalagens", "Escola de bonecos"], ["Caixas e embalagens", "Aquário de caixa"], ["Caixas e embalagens", "Garagem de dois andares"], ["Caixas e embalagens", "Labirinto 3D"], ["Caixas e embalagens", "Cofre com senha de papel"], ["Caixas e embalagens", "Mala de viagem de brinquedo"], ["Caixas e embalagens", "Fazenda com celeiro"], ["Caixas e embalagens", "Estação espacial"], ["Caixas e embalagens", "Loja de mercado"], ["Caixas e embalagens", "Cinema de caixa"], ["Caixas e embalagens", "Castelo de princesa e cavaleiro"], ["Rolos e papel", "Binóculo explorador"], ["Rolos e papel", "Foguete de rolo"], ["Rolos e papel", "Coruja de rolo"], ["Rolos e papel", "Carro de rolo"], ["Rolos e papel", "Trem de rolos"], ["Rolos e papel", "Castelo de rolos"], ["Rolos e papel", "Telefone sem fio"], ["Rolos e papel", "Máquina fotográfica de papel"], ["Rolos e papel", "Dragão que cospe papel"], ["Rolos e papel", "Pulseiras decoradas"], ["Rolos e papel", "Árvore de rolos"], ["Rolos e papel", "Personagens de história"], ["Rolos e papel", "Relógio de pulso de papel"], ["Rolos e papel", "Espada de jornal enrolado"], ["Rolos e papel", "Chapéu de jornal"], ["Rolos e papel", "Barco de papel que navega"], ["Rolos e papel", "Avião de papel campeão"], ["Rolos e papel", "Origami de sapo que pula"], ["Rolos e papel", "Leque decorado"], ["Rolos e papel", "Mapa do tesouro"], ["Som e movimento", "Tambor de lata com tampa segura"], ["Som e movimento", "Violão de caixa e elásticos"], ["Som e movimento", "Maraca de garrafa"], ["Som e movimento", "Xilofone de copos com água"], ["Som e movimento", "Carrinho movido a balão"], ["Som e movimento", "Barco movido a elástico"], ["Som e movimento", "Helicóptero de papel que gira"], ["Som e movimento", "Paraquedas de sacola"], ["Som e movimento", "Ioiô de tampinhas"], ["Som e movimento", "Estilingue de papel (alvo macio)"], ["Som e movimento", "Moinho de papel"], ["Som e movimento", "Balança de cabide"], ["Som e movimento", "Pêndulo de desenho"], ["Som e movimento", "Roda d'água"], ["Som e movimento", "Catavento de copos"], ["Som e movimento", "Telefone de copos"], ["Som e movimento", "Sino de tampinhas"], ["Som e movimento", "Aplausômetro de papelão"], ["Som e movimento", "Carrinho de rolimã miniatura"], ["Som e movimento", "Gangorra de régua"], ["Natureza e luz", "Casa para insetos do jardim"], ["Natureza e luz", "Comedouro de passarinhos"], ["Natureza e luz", "Vaso de ervas da janela"], ["Natureza e luz", "Prensa de flores e folhas"], ["Natureza e luz", "Caleidoscópio de rolo"], ["Natureza e luz", "Lanterna de sombra"], ["Natureza e luz", "Relógio de sol"], ["Natureza e luz", "Pluviômetro de garrafa"], ["Natureza e luz", "Horta em garrafa PET"], ["Natureza e luz", "Coleção de folhas etiquetada"]];
+const MATS={'Papelão':['papelão','tesoura sem ponta','cola','fita adesiva'],'Garrafa PET':['garrafa PET limpa','tesoura (adulto corta)','cola','canetinhas'],'Tampinhas':['tampinhas','papelão','cola quente (adulto) ou cola branca'],'Canudos e palitos':['palitos de picolé','canudos','cola','barbante'],'Caixas e embalagens':['caixas de papelão','fita adesiva','tinta ou papel colorido'],'Rolos e papel':['rolos de papel higiênico','papel colorido','cola','tesoura sem ponta'],'Som e movimento':['material reciclável da casa','elásticos','barbante','fita adesiva'],'Natureza e luz':['material do jardim ou da cozinha','garrafa PET ou pote','papel e lápis']};
+let favs=store.get('favs',{}),projShown=20;
+const PROJECTS=PROJ_RAW.map((p,i)=>({id:i,cat:p[0],title:p[1],age:['4–6','7–9','10–14'][i%3],time:[15,30,30,60][i%4],level:['Fácil','Médio','Desafio'][i%3],mats:MATS[p[0]]}));
+$('#projCat').innerHTML='<option value="">Todos</option>'+Object.keys(MATS).map(c=>`<option>${c}</option>`).join('');
+function projSteps(p){return[
+ `Separar o material: ${p.mats.join(', ')}. Adulto corta o que for duro ou pontudo.`,
+ `Desenhar rapidinho como vai ficar o ${p.title.toLowerCase()} antes de montar.`,
+ 'Montar a base primeiro e testar se fica de pé / funciona antes de decorar.',
+ 'Decorar do jeito dele: cor, nome do projeto e assinatura do construtor.',
+ 'Testar, ajustar o que não funcionou e mostrar pra alguém da casa.']}
+function filteredProjects(){
+ const q=$('#projSearch').value.toLowerCase(),age=$('#projAge').value,cat=$('#projCat').value,t=+$('#projTime').value,fav=$('#projFav').value;
+ return PROJECTS.filter(p=>(!q||p.title.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q))&&(!age||p.age===age)&&(!cat||p.cat===cat)&&p.time<=t&&(!fav||favs[p.id]));
+}
+function renderProjects(){
+ const list=filteredProjects();
+ $('#projCount').textContent=`${list.length} projeto(s) encontrado(s) de 150 · ${Object.values(favs).filter(Boolean).length} favorito(s)`;
+ $('#projList').innerHTML=list.slice(0,projShown).map(p=>`<div class="day"><div class="num">${p.id+1}</div><div><b>${p.title}</b><span>${p.cat} · ${p.age} anos · ${p.time} min · ${p.level}</span></div><button data-fav="${p.id}">${favs[p.id]?'★':'☆'}</button><button data-open="${p.id}">Abrir</button></div>`).join('')||'<p class="muted">Nenhum projeto com esse filtro. Limpa a busca.</p>';
+ $('#projMore').style.display=list.length>projShown?'block':'none';
+ $$('[data-fav]').forEach(b=>b.onclick=()=>{favs[b.dataset.fav]=!favs[b.dataset.fav];store.set('favs',favs);renderProjects()});
+ $$('[data-open]').forEach(b=>b.onclick=()=>openProject(+b.dataset.open));
+}
+function openProject(id){
+ const p=PROJECTS[id],d=$('#projDetail');d.style.display='block';
+ d.innerHTML=`<span class="chip" style="background:#ffe8d6;color:#9a3d12">${p.cat}</span><h2 style="margin-top:10px">${p.id+1}. ${p.title}</h2>
+ <p class="muted">${p.age} anos · ${p.time} minutos · nível ${p.level}</p>
+ <h3>Materiais</h3><p class="muted">${p.mats.join(' · ')}</p>
+ <h3>Passo a passo</h3>${projSteps(p).map((s,i)=>`<div class="check"><span><b>Passo ${i+1}</b><span>${s}</span></span></div>`).join('')}
+ <h3>Se não funcionar</h3><p class="muted">Não desmonta tudo: testa uma parte por vez. Caiu? Reforça a base. Não gira/não anda? Procura onde tá travando. Quebrou? Conserto faz parte do projeto — engenheiro de verdade ajusta.</p>
+ <button class="btn" onclick="window.print()">Imprimir ficha do projeto</button>
+ <button class="btn secondary" id="projDone">Ele fez esse projeto ✓</button>`;
+ d.scrollIntoView({behavior:'smooth'});
+ $('#projDone').onclick=()=>{let done=store.get('projDone',{});done[id]=true;store.set('projDone',done);toast(`Projeto ${id+1} concluído. ${Object.values(done).filter(Boolean).length} de 150 feitos.`)};
+}
+['projSearch','projAge','projCat','projTime','projFav'].forEach(id=>$('#'+id).addEventListener('input',()=>{projShown=20;renderProjects()}));
+$('#projMore').onclick=()=>{projShown+=20;renderProjects()};
+renderProjects();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+</script>
+</body>
+</html>
