@@ -185,6 +185,11 @@ nav button{border-radius:20px;padding:12px 2px}
 .proj-hero h2{color:#fff;font-size:34px;margin:10px 0 6px}
 .steps-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:820px){.steps-grid{grid-template-columns:1fr}}
+
+.arm-details summary{cursor:pointer;font-weight:900;font-size:20px;color:#0d6b70;padding:6px 2px}
+.proj-scene{width:100%;height:150px;display:block}
+#projList .num{height:118px;padding:0;overflow:hidden;background:#eaf4ec}
+#projList .num svg{width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -338,7 +343,7 @@ nav button{border-radius:20px;padding:12px 2px}
 <button class="btn ghost" id="projMore">Mostrar mais projetos</button>
 </div>
 <div class="card" id="projDetail" style="display:none"></div>
-<div class="card" style="padding:0;overflow:hidden">
+<details class="card arm-details" id="armDetails"><summary>Projeto em destaque 3D — Braço hidráulico de seringas (toca para abrir)</summary>
 <div class="arm-wrap">
 <div class="arm-head"><span class="chip">Projeto em destaque · veja por dentro</span>
 <h2>Seringa, água e papelão:<br>um braço robótico de verdade.</h2>
@@ -370,7 +375,7 @@ nav button{border-radius:20px;padding:12px 2px}
 </div>
 <div style="padding:0 18px 18px;background:#fff"><h3>Como montar</h3>
 <p class="muted">1. Base de papelão com tampa giratória. 2. Coluna firme no centro. 3. Braço e antebraço com palitos/lâminas de papelão e pinos nas juntas. 4. Garra de dois dedos. 5. Liga cada seringa com mangueirinha de aquário, enche de água sem ar e testa um movimento por vez. Adulto corta e fura; seringa sempre sem agulha.</p></div>
-</div></div>
+</div></details>
 
 </section>
 </main>
@@ -622,10 +627,29 @@ function filteredProjects(){
  const q=$('#projSearch').value.toLowerCase(),age=$('#projAge').value,cat=$('#projCat').value,t=+$('#projTime').value,fav=$('#projFav').value;
  return PROJECTS.filter(p=>(!q||p.title.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q))&&(!age||p.age===age)&&(!cat||p.cat===cat)&&p.time<=t&&(!fav||favs[p.id]));
 }
+
+function projScene(p,mini){
+ const t=p.title.toLowerCase(),cols=['#ff6b4a','#ffb020','#159a72','#19a7ce','#7c5cd6','#e63946'],c=cols[p.id%6],c2=cols[(p.id+3)%6];
+ const sky=`<rect width="400" height="220" fill="#eaf4ec"/><circle cx="345" cy="42" r="24" fill="#ffb020"/><ellipse cx="200" cy="196" rx="170" ry="16" fill="#cfe3cf"/>`;
+ let body='';
+ if(t.includes('casa'))body=`<rect x="130" y="95" width="140" height="90" fill="#d9a45f"/><path d="M115 98 L200 38 L285 98 Z" fill="${c}"/><rect x="185" y="130" width="34" height="55" fill="#0d6b70"/><rect x="145" y="112" width="26" height="26" fill="#bfe6dc"/><rect x="232" y="112" width="26" height="26" fill="#bfe6dc"/>`;
+ else if(t.includes('robô'))body=`<rect x="165" y="55" width="70" height="55" rx="10" fill="${c}"/><circle cx="185" cy="80" r="8" fill="#fff"/><circle cx="215" cy="80" r="8" fill="#fff"/><rect x="150" y="115" width="100" height="65" rx="12" fill="#d9a45f"/><circle cx="200" cy="145" r="16" fill="${c2}"/><path d="M150 125 L105 165 M250 125 L295 165" stroke="#0d6b70" stroke-width="14" stroke-linecap="round"/>`;
+ else if(t.includes('barco')||t.includes('navio'))body=`<path d="M95 155 L305 155 L270 195 L130 195 Z" fill="${c}"/><rect x="196" y="55" width="7" height="100" fill="#8a4b2a"/><path d="M205 58 L205 145 L275 145 Z" fill="#fff"/><path d="M193 75 L193 145 L140 145 Z" fill="${c2}"/><path d="M40 205 q30-14 60 0 t60 0 t60 0 t60 0 t60 0" stroke="#19a7ce" stroke-width="7" fill="none"/>`;
+ else if(t.includes('carro')||t.includes('carrinho'))body=`<rect x="90" y="125" width="220" height="42" rx="14" fill="${c}"/><path d="M140 125 L170 88 L245 88 L275 125 Z" fill="${c2}"/><circle cx="140" cy="172" r="24" fill="#17452f"/><circle cx="262" cy="172" r="24" fill="#17452f"/><circle cx="140" cy="172" r="10" fill="#fff"/><circle cx="262" cy="172" r="10" fill="#fff"/>`;
+ else if(t.includes('ponte'))body=`<path d="M40 170 Q200 80 360 170" stroke="${c}" stroke-width="16" fill="none"/><path d="M70 158 L120 105 L170 140 L220 100 L275 138 L330 158" stroke="#0d6b70" stroke-width="7" fill="none"/><rect x="35" y="168" width="45" height="35" fill="#d9a45f"/><rect x="320" y="168" width="45" height="35" fill="#d9a45f"/>`;
+ else if(t.includes('labirinto'))body=`<rect x="95" y="45" width="210" height="150" rx="12" fill="#d9a45f"/><path d="M115 70 H260 V105 H150 V140 H285" stroke="#fff8ea" stroke-width="16" fill="none"/><circle cx="122" cy="70" r="11" fill="${c}"/><circle cx="285" cy="140" r="11" fill="${c2}"/>`;
+ else if(t.includes('foguete'))body=`<path d="M200 25 Q245 80 240 150 L160 150 Q155 80 200 25Z" fill="#fff"/><circle cx="200" cy="95" r="20" fill="#19a7ce"/><path d="M162 135 L120 185 L168 175 M238 135 L280 185 L232 175" fill="${c}"/><path d="M185 155 Q200 205 215 155Z" fill="#ffb020"/>`;
+ else if(t.includes('braço'))body=`<ellipse cx="200" cy="188" rx="95" ry="14" fill="#d9a45f"/><rect x="185" y="105" width="30" height="82" fill="#c98a42"/><path d="M200 108 L275 55 L330 95" stroke="#d9a45f" stroke-width="24" fill="none" stroke-linecap="round"/><circle cx="200" cy="108" r="15" fill="#17452f"/><circle cx="275" cy="55" r="13" fill="#17452f"/><path d="M330 95 l28-12 M330 95 l30 12" stroke="#0d6b70" stroke-width="11" stroke-linecap="round"/>`;
+ else if(p.cat==='Som e movimento')body=`<circle cx="200" cy="115" r="58" fill="${c}"/><circle cx="200" cy="115" r="34" fill="#fff3df"/><path d="M285 70 q28 45 0 90 M315 50 q42 65 0 130" stroke="${c2}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+ else if(p.cat==='Natureza e luz')body=`<circle cx="200" cy="100" r="48" fill="#ffb020"/>${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${200+62*Math.cos(a*Math.PI/180)}" y1="${100+62*Math.sin(a*Math.PI/180)}" x2="${200+88*Math.cos(a*Math.PI/180)}" y2="${100+88*Math.sin(a*Math.PI/180)}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`).join('')}<path d="M90 195 Q200 160 310 195" stroke="#159a72" stroke-width="12" fill="none"/>`;
+ else if(p.cat==='Tampinhas')body=[0,1,2,3,4,5].map(i=>`<circle cx="${110+i*38}" cy="${150-(i%2)*42}" r="25" fill="${cols[i]}"/><circle cx="${110+i*38}" cy="${150-(i%2)*42}" r="12" fill="#fff8ea"/>`).join('');
+ else body=`<rect x="125" y="80" width="150" height="105" rx="16" fill="${c}"/><rect x="125" y="80" width="150" height="34" rx="16" fill="${c2}"/><circle cx="200" cy="150" r="24" fill="#fff8ea"/><text x="200" y="160" text-anchor="middle" font-size="26" font-weight="900" fill="#17452f">${p.id+1}</text>`;
+ return `<svg class="proj-scene" viewBox="0 0 400 220" role="img" aria-label="${p.title}">${sky}${body}</svg>`;
+}
 function renderProjects(){
  const list=filteredProjects();
  $('#projCount').textContent=`${list.length} projeto(s) encontrado(s) de 152 · ${Object.values(favs).filter(Boolean).length} favorito(s)`;
- $('#projList').innerHTML=list.slice(0,projShown).map(p=>{const locked=!unlocked&&p.id>=12;return `<div class="day ${locked?'locked-proj':''}"><div class="num">${CAT_ICON[p.cat]||'◆'} ${p.id+1}</div><div><b>${p.title}</b><span>${p.cat} · ${p.age} anos · ${p.time} min · ${p.level}</span></div><button data-fav="${p.id}">${favs[p.id]?'★':'☆'}</button><button data-open="${p.id}">${locked?'🔒 Completo':'Abrir'}</button></div>`}).join('')||'<p class="muted">Nenhum projeto com esse filtro. Limpa a busca.</p>';
+ $('#projList').innerHTML=list.slice(0,projShown).map(p=>{const locked=!unlocked&&p.id>=12;return `<div class="day ${locked?'locked-proj':''}"><div class="num">${projScene(p,true)}</div><div><b>${p.title}</b><span>${p.cat} · ${p.age} anos · ${p.time} min · ${p.level}</span></div><button data-fav="${p.id}">${favs[p.id]?'★':'☆'}</button><button data-open="${p.id}">${locked?'🔒 Completo':'Abrir'}</button></div>`}).join('')||'<p class="muted">Nenhum projeto com esse filtro. Limpa a busca.</p>';
  $('#projMore').style.display=list.length>projShown?'block':'none';
  $$('[data-fav]').forEach(b=>b.onclick=()=>{favs[b.dataset.fav]=!favs[b.dataset.fav];store.set('favs',favs);renderProjects()});
  $$('[data-open]').forEach(b=>b.onclick=()=>openProject(+b.dataset.open));
@@ -633,7 +657,7 @@ function renderProjects(){
 function openProject(id){
  if(!unlocked&&id>=12){document.querySelector('[data-tab="hoje"]').click();setTimeout(()=>$('#paywall').scrollIntoView({behavior:'smooth'}),80);toast('Projeto do plano completo. Dia 1 e os 12 primeiros são grátis.');return}
  const p=PROJECTS[id],d=$('#projDetail');d.style.display='block';
- d.innerHTML=`<div class="proj-hero"><div class="big">${CAT_ICON[p.cat]||'◆'}</div><h2>${p.id+1}. ${p.title}</h2><div>${p.cat} · ${p.age} anos · ${p.time} minutos · nível ${p.level}</div></div>
+ d.innerHTML=`<div class="proj-hero">${projScene(p)}<h2>${p.id+1}. ${p.title}</h2><div>${p.cat} · ${p.age} anos · ${p.time} minutos · nível ${p.level}</div></div>
  <p class="muted">${p.age} anos · ${p.time} minutos · nível ${p.level}</p>
  <h3>Materiais</h3><p class="muted">${p.mats.join(' · ')}</p>
  <h3>Passo a passo</h3><div class="steps-grid">${projSteps(p).map((s,i)=>`<div class="check"><span><b>Passo ${i+1}</b><span>${s}</span></span></div>`).join('')}</div>
